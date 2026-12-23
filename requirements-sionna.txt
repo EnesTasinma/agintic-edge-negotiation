@@ -1,0 +1,5 @@
+# Only for the NVIDIA Sionna radio-link simulation in sionna_sim/ (Python 3.11+).
+# Runs on a CPU; an NVIDIA GPU is optional. The generated traces and BLER
+# results are committed, so the agentnet experiments do not need these.
+sionna>=2.2
+matplotlib>=3.7

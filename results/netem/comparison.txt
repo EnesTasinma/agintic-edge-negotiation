@@ -1,0 +1,5 @@
+== comparison (same scenario, two emulators) -- run on macOS Docker, 2026-12-15
+app    edge       p50=   184 ms  p95=   623 ms  miss=  5.8%  control=  724 B/task
+app    negotiate  p50=   238 ms  p95=   837 ms  miss= 10.8%  control= 2988 B/task
+netem  edge       p50=   188 ms  p95=   285 ms  miss=  2.5%  control=  716 B/task
+netem  negotiate  p50=   274 ms  p95=   654 ms  miss=  9.2%  control= 2873 B/task

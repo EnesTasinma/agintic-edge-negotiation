@@ -1,0 +1,4 @@
+# The protocol, emulator and experiments need only the Python 3.10+ standard library.
+# These are optional: scikit-learn for the "+ml" policies, matplotlib for plots/figures.
+scikit-learn>=1.3  # models/edge_predictor.pkl was saved with 1.9.1; retrain if another version warns
+matplotlib>=3.7

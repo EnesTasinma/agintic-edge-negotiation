@@ -1,0 +1,71 @@
+\section{5G Radio Links Simulated with NVIDIA Sionna}
+\label{sec:sionna}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_sionna_results.pdf}
+\caption{Deadline miss rate and p95 latency with 16 phones over the Sionna 5G NR
+links (3 seeds; error bars: standard deviation across seeds).}
+\label{fig:sionna_results}
+\end{figure*}
+
+
+The LTE traces are real but fixed; they cannot tell why a link is slow. We therefore
+simulate the phone's 5G NR link with the open-source NVIDIA Sionna library
+(v2.2)~\cite{hoydis2022sionna} and replay the result through the same emulator.
+
+\textbf{System-level simulation.} One phone is served by a 3GPP TR~38.901 Urban
+Micro (UMi) base station~\cite{3gpp38901} at 3.5\,GHz with a 10\,MHz carrier
+(15\,kHz subcarriers, 52 resource blocks, 1\,ms slots); the cell is shared and the phone
+is scheduled on 13 resource blocks. In every slot, Sionna's UMi model provides the
+multipath channel to the four BS antennas (path loss, shadow fading, LoS/NLoS state,
+outdoor-to-indoor loss, Doppler). We compute the SINR per resource block with
+maximum-ratio combining (23\,dBm phone, 41\,dBm BS, 5/9\,dB noise figure, 3\,dB
+interference margin). Sionna's outer-loop link adaptation selects the MCS from a 5\,ms
+old SINR report and the HARQ feedback (10\,\% BLER target), and its PHY abstraction
+(EESM effective SINR and BLER tables) decides whether the transport block is received.
+The delivered bits per millisecond are written as a Mahimahi trace. Three 60\,s
+scenarios cover a pedestrian near the BS with line of sight (\emph{near}: 9.9\,Mbit/s
+uplink), an indoor user at the cell edge (\emph{edge}: 1.9\,Mbit/s, 13\,\% NACK) and a
+car driving away from the BS at 30\,km/h (\emph{drive}: 5.5\,Mbit/s on average, falling
+from 10 to 2\,Mbit/s), Fig.~\ref{fig:sionna_links}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_sionna_links.pdf}
+\caption{Throughput of the Sionna 5G NR links (1\,s average).}
+\label{fig:sionna_links}
+\end{figure}
+
+\textbf{Link-level validation.} To check the abstraction, we simulate the uplink bit by
+bit with Sionna's 5G NR PUSCH transmitter and receiver: CRC, LDPC coding and rate
+matching, QAM, OFDM with DMRS pilots, LS channel estimation, LMMSE detection and LDPC
+decoding. At 10\,\% block error rate, the simulated curves with perfect channel
+knowledge lie within 1\,dB of the abstraction for MCS 4 to 24 (Fig.~\ref{fig:sionna_bler});
+realistic channel estimation costs about 0.8\,dB more, which the interference margin
+covers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig_sionna_bler.pdf}
+\caption{Transport block error rate of the bit-level PUSCH simulation (markers) and
+the PHY abstraction used to generate the traces (lines), AWGN, 13 resource blocks.}
+\label{fig:sionna_bler}
+\end{figure}
+
+\textbf{Results (E5).} Fig.~\ref{fig:sionna_results} repeats the contention experiment
+with 16 phones over the Sionna links. On the \emph{near} link the edge is the bottleneck, as
+with the 12\,Mbit/s baseline: among the edge-using policies, negotiation with the
+learned predictor has the shortest tail (p95 1{,}032 vs.\ 1{,}058\,ms for direct submission
+with the predictor; always-cloud reaches 437\,ms) and fewer fallbacks (6.9 vs.\ 10.6\,\%),
+but direct submission with the predictor misses fewer deadlines (12.5 vs.\ 19.2\,\%).
+At the cell edge, a 40\,kB image alone occupies the uplink for about 170\,ms; always-edge
+and always-cloud miss 73\,\% of the deadlines, the queue-aware policies about half, and
+negotiation misses more than direct submission (56.5 vs.\ 47.6\,\%), but it halves the bytes the phone sends (16 vs.\ 32\,kB per task), because a
+phone without a useful offer never uploads its input. On the \emph{drive} link, the extra round trip no longer fits once the
+rate drops, and direct submission is better (27.5 vs.\ 35.8\,\%).
+Over the physically modelled links, negotiation therefore brings no clear gain: at
+best a slightly shorter tail on a good link, and more misses when the radio uplink is
+weak or changing. This is consistent with the condition found with the LTE traces:
+coordination can pay off only when the edge, not the radio uplink, is the bottleneck.
+
